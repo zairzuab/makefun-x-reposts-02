@@ -21,6 +21,16 @@ const target = join(outputDir, "POSTS.json");
 
 try {
   const posts = readFileSync(source);
+  // Fail loudly on a malformed list instead of handing the grader garbage:
+  // the file must be JSON with a "posts" array of X addresses.
+  const parsed = JSON.parse(posts.toString("utf8")) as unknown;
+  if (
+    typeof parsed !== "object" ||
+    parsed === null ||
+    !Array.isArray((parsed as { posts?: unknown }).posts)
+  ) {
+    throw new Error("POSTS.json must be JSON with a \"posts\" array");
+  }
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(target, posts);
 } catch (err) {
